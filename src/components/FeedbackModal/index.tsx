@@ -68,6 +68,10 @@ export default function FeedbackModal({
   const [contactEmail, setContactEmail] = useState("");
   const [captchaToken, setCaptchaToken] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+
+  const contentInputRef = useRef<HTMLTextAreaElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
 
   const pagePath = useMemo(() => getCleanPagePath(router.asPath), [router.asPath]);
   const rawPageTitle = pageTitle?.trim() || (typeof document !== "undefined" ? document.title.trim() : "");
@@ -75,6 +79,22 @@ export default function FeedbackModal({
 
   const trimmedContent = content.trim();
   const contentLength = trimmedContent.length;
+  const trimmedEmail = contactEmail.trim();
+
+  const errors = {
+    content:
+      contentLength > MAX_CONTENT_LENGTH
+        ? t("feedback.validation.contentTooLong", { max: MAX_CONTENT_LENGTH })
+        : contentLength < MIN_CONTENT_LENGTH
+          ? t("feedback.validation.contentTooShort", { min: MIN_CONTENT_LENGTH })
+          : null,
+    email: trimmedEmail && !emailSchema.safeParse(trimmedEmail).success ? t("feedback.validation.invalidEmail") : null,
+    captcha: !captchaToken ? t("feedback.validation.captchaRequired") : null,
+  };
+
+  const contentError = contentLength > 0 || submitAttempted ? errors.content : null;
+  const emailError = submitAttempted ? errors.email : null;
+  const captchaError = submitAttempted ? errors.captcha : null;
 
   const resetCaptcha = () => {
     setCaptchaToken("");
@@ -85,11 +105,13 @@ export default function FeedbackModal({
     setCategory("incorrect_info");
     setContent("");
     setContactEmail("");
+    setSubmitAttempted(false);
     resetCaptcha();
   };
 
   const handleClose = () => {
     if (submitting) return;
+    setSubmitAttempted(false);
     onClose();
   };
 
@@ -97,23 +119,20 @@ export default function FeedbackModal({
     event.preventDefault();
     if (submitting) return;
 
-    if (contentLength < MIN_CONTENT_LENGTH) {
-      toast.error(t("feedback.validation.contentTooShort", { min: MIN_CONTENT_LENGTH }));
-      return;
-    }
-    if (contentLength > MAX_CONTENT_LENGTH) {
-      toast.error(t("feedback.validation.contentTooLong", { max: MAX_CONTENT_LENGTH }));
-      return;
-    }
+    setSubmitAttempted(true);
 
-    const trimmedEmail = contactEmail.trim();
-    if (trimmedEmail && !emailSchema.safeParse(trimmedEmail).success) {
-      toast.error(t("feedback.validation.invalidEmail"));
+    if (errors.content) {
+      contentInputRef.current?.focus();
+      toast.error(errors.content);
       return;
     }
-
-    if (!captchaToken) {
-      toast.error(t("feedback.validation.captchaRequired"));
+    if (errors.email) {
+      emailInputRef.current?.focus();
+      toast.error(errors.email);
+      return;
+    }
+    if (errors.captcha) {
+      toast.error(errors.captcha);
       return;
     }
 
@@ -184,7 +203,7 @@ export default function FeedbackModal({
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-5 space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="p-5 space-y-4">
               <div className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 flex items-center gap-2">
                 <span className="shrink-0 font-medium text-slate-600">{t("feedback.currentPage")}</span>
                 <span className="truncate font-mono text-slate-500" title={pagePath}>
@@ -227,23 +246,36 @@ export default function FeedbackModal({
                   <span
                     className={clsx(
                       "text-xs tabular-nums",
-                      contentLength > MAX_CONTENT_LENGTH ? "text-red-500 font-medium" : "text-slate-400",
+                      contentError ? "text-red-500 font-medium" : "text-slate-400",
                     )}
                   >
                     {contentLength} / {MAX_CONTENT_LENGTH}
                   </span>
                 </div>
                 <textarea
+                  ref={contentInputRef}
                   id="feedback-content"
                   rows={4}
                   required
                   minLength={MIN_CONTENT_LENGTH}
                   maxLength={MAX_CONTENT_LENGTH}
+                  aria-invalid={Boolean(contentError)}
+                  aria-describedby={contentError ? "feedback-content-error" : undefined}
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder={t("feedback.contentPlaceholder")}
-                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-100 resize-y"
+                  className={clsx(
+                    "w-full rounded-xl border px-3.5 py-2.5 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 resize-y",
+                    contentError
+                      ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                      : "border-gray-200 focus:border-red-400 focus:ring-red-100",
+                  )}
                 />
+                {contentError && (
+                  <p id="feedback-content-error" role="alert" className="mt-1.5 text-xs text-red-500">
+                    {contentError}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -252,14 +284,27 @@ export default function FeedbackModal({
                   <span className="text-xs font-normal text-slate-400 ml-1.5">({t("feedback.optional")})</span>
                 </label>
                 <input
+                  ref={emailInputRef}
                   id="feedback-email"
                   type="email"
                   maxLength={MAX_EMAIL_LENGTH}
+                  aria-invalid={Boolean(emailError)}
+                  aria-describedby={emailError ? "feedback-email-error" : undefined}
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
                   placeholder={t("feedback.emailPlaceholder")}
-                  className="w-full rounded-xl border border-gray-200 px-3.5 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:border-red-400 focus:outline-none focus:ring-2 focus:ring-red-100"
+                  className={clsx(
+                    "w-full rounded-xl border px-3.5 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2",
+                    emailError
+                      ? "border-red-400 focus:border-red-500 focus:ring-red-100"
+                      : "border-gray-200 focus:border-red-400 focus:ring-red-100",
+                  )}
                 />
+                {emailError && (
+                  <p id="feedback-email-error" role="alert" className="mt-1.5 text-xs text-red-500">
+                    {emailError}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -272,6 +317,11 @@ export default function FeedbackModal({
                     toast.error(t("feedback.error.captchaFailed"));
                   }}
                 />
+                {captchaError && (
+                  <p role="alert" className="mt-1.5 text-xs text-red-500">
+                    {captchaError}
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-gray-100">
@@ -285,7 +335,7 @@ export default function FeedbackModal({
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting || !captchaToken || contentLength < MIN_CONTENT_LENGTH}
+                  disabled={submitting}
                   className="px-5 py-2 rounded-xl text-sm font-medium text-white bg-red-400 hover:bg-red-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {submitting ? t("feedback.submitting") : t("feedback.submit")}
