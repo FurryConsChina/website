@@ -54,6 +54,7 @@ interface Window {
   gtag?: (command: "event", eventName: string, eventValue?: TrackEventValue) => void;
   TMap?: TMapNamespace;
   umami?: AnalyticsTracker;
+  tinytraffic?: (eventName: string, options?: { props?: TrackEventValue }) => void;
   CAP_CUSTOM_WASM_URL?: string;
   CAP_CUSTOM_HASHWX_URL?: string;
 }

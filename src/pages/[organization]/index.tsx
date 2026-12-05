@@ -43,6 +43,7 @@ import { keywordGenerator, organizationDetailDescriptionGenerator, OrganizationP
 import { getOrganizationDetailUrl } from "@/utils/url";
 import { breadcrumbGenerator } from "@/utils/structuredData";
 import { formatLocale, getDayjsLocale } from "@/utils/locale";
+import { sendTrack } from "@/utils/track";
 import axios from "axios";
 // import {
 //   WebsiteButton,
@@ -149,6 +150,17 @@ export default function OrganizationDetail(props: {
 
   const toggleStatFlip = (key: string) => {
     setFlippedStats((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const trackChannelClick = (label: string, link?: string, action: "click" | "copy" = "click") => {
+    sendTrack({
+      eventName: "click-event-portal",
+      eventValue: {
+        label,
+        link,
+        action,
+      },
+    });
   };
 
   const hasChannels = Boolean(
@@ -387,6 +399,7 @@ export default function OrganizationDetail(props: {
                   href={website}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackChannelClick(t("organization.website"), website)}
                   className="bg-blue-300 hover:bg-blue-400 transition rounded-xl px-4 py-1 text-white"
                 >
                   {t("organization.website")}
@@ -398,6 +411,7 @@ export default function OrganizationDetail(props: {
                   href={bilibili}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackChannelClick(t("organization.bilibili"), bilibili)}
                   className="flex items-center justify-center bg-sky-400 hover:bg-sky-500 transition rounded-xl px-4 py-1 text-white text-center"
                 >
                   <SiBilibili className="mr-2" />
@@ -409,6 +423,7 @@ export default function OrganizationDetail(props: {
                   href={weibo}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackChannelClick(t("organization.weibo"), weibo)}
                   className="flex items-center justify-center bg-red-500 hover:bg-red-600 transition rounded-xl px-4 py-1 text-white text-center"
                 >
                   <FaWeibo className="mr-2" />
@@ -421,6 +436,7 @@ export default function OrganizationDetail(props: {
                   href={twitter}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackChannelClick(t("organization.twitter"), twitter)}
                   className="flex items-center justify-center bg-blue-500 hover:bg-blue-600 transition rounded-xl px-4 py-1 text-white text-center"
                 >
                   <FaTwitter className="mr-2" />
@@ -433,6 +449,7 @@ export default function OrganizationDetail(props: {
                   href={wikifur}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackChannelClick(t("organization.wikifur"), wikifur)}
                   className="flex items-center justify-center bg-blue-800 hover:bg-blue-900 transition rounded-xl px-4 py-1 text-white text-center"
                 >
                   <FaPaw className="mr-2" />
@@ -443,6 +460,7 @@ export default function OrganizationDetail(props: {
               {qqGroup && (
                 <button
                   onClick={() => {
+                    trackChannelClick(t("organization.copyQq"), qqGroup, "copy");
                     navigator.clipboard.writeText(qqGroup).then(() => toast.success(t("organization.qqCopySuccess")));
                   }}
                   className="flex items-center justify-center bg-red-300 hover:bg-red-400 transition rounded-xl px-4 py-1 text-white text-center"
@@ -454,13 +472,17 @@ export default function OrganizationDetail(props: {
 
               {organization.contactMail && (
                 <div className="flex items-center bg-green-600 hover:bg-green-700 transition rounded-xl px-4 py-1 text-white">
-                  <a href={`mailto:${organization.contactMail}`}>
+                  <a
+                    href={`mailto:${organization.contactMail}`}
+                    onClick={() => trackChannelClick(t("organization.copyMail"), `mailto:${organization.contactMail}`)}
+                  >
                     {t("organization.mail", {
                       email: organization.contactMail,
                     })}
                   </a>
                   <div
                     onClick={() => {
+                      trackChannelClick(t("organization.copyMail"), organization.contactMail!, "copy");
                       navigator.clipboard
                         .writeText(organization.contactMail!)
                         .then(() => toast.success(t("organization.mailCopySuccess")));
@@ -477,6 +499,7 @@ export default function OrganizationDetail(props: {
                   href={plurk}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackChannelClick(t("organization.plurk"), plurk)}
                   className="flex items-center justify-center bg-red-500 hover:bg-red-600 transition rounded-xl px-4 py-1 text-white text-center"
                 >
                   <FaPaw className="mr-2" />
@@ -489,6 +512,7 @@ export default function OrganizationDetail(props: {
                   href={facebook}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackChannelClick(t("organization.facebook"), facebook)}
                   className="flex items-center justify-center bg-blue-800 hover:bg-blue-900 transition rounded-xl px-4 py-1 text-white text-center"
                 >
                   <FaPaw className="mr-2" />
@@ -501,6 +525,7 @@ export default function OrganizationDetail(props: {
                   href={rednote}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={() => trackChannelClick(t("organization.rednote"), rednote)}
                   className="flex items-center justify-center bg-red-600 hover:bg-red-700 transition rounded-xl px-4 py-1 text-white text-center"
                 >
                   <SiXiaohongshu className="mr-2" />

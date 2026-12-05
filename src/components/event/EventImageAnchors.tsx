@@ -1,4 +1,5 @@
 import type { EventItem } from "@/types/event";
+import { sendTrack } from "@/utils/track";
 import clsx from "clsx";
 import { useTranslation } from "next-i18next/pages";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -167,7 +168,13 @@ export default function EventImageAnchors({
               <a
                 key={anchor.id}
                 href={`#${anchor.id}`}
-                onClick={() => selectAnchor(anchor.id)}
+                onClick={() => {
+                  selectAnchor(anchor.id);
+                  sendTrack({
+                    eventName: "click-event-image-anchor",
+                    eventValue: { title: anchor.title, variant },
+                  });
+                }}
                 aria-current={isActive ? "location" : undefined}
                 className={clsx(
                   "inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs whitespace-nowrap shrink-0 transition-colors",
@@ -202,7 +209,13 @@ export default function EventImageAnchors({
             <li key={anchor.id}>
               <a
                 href={`#${anchor.id}`}
-                onClick={() => selectAnchor(anchor.id)}
+                onClick={() => {
+                  selectAnchor(anchor.id);
+                  sendTrack({
+                    eventName: "click-event-image-anchor",
+                    eventValue: { title: anchor.title, variant },
+                  });
+                }}
                 aria-current={isActive ? "location" : undefined}
                 className={clsx(
                   "group -ml-[2px] flex items-baseline gap-2 border-l-2 pl-3.5 py-1.5 text-sm transition-colors",

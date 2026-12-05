@@ -3,6 +3,7 @@ import Link, { type LinkProps } from "next/link";
 import { useTranslation } from "next-i18next/pages";
 import { Fragment } from "react";
 import { HiChevronLeft, HiChevronRight, HiDotsHorizontal } from "react-icons/hi";
+import { sendTrack } from "@/utils/track";
 
 export default function Pagination({
   current,
@@ -18,6 +19,14 @@ export default function Pagination({
   const { t } = useTranslation();
 
   if (totalPages <= 1) return null;
+
+  const trackPageClick = (page: number) => {
+    if (page === current) return;
+    sendTrack({
+      eventName: "click-pagination",
+      eventValue: { page, from: current },
+    });
+  };
 
   const startPage = Math.max(2, Math.min(current - 1, totalPages - 3));
   const endPage = Math.min(totalPages - 1, Math.max(current + 1, 4));
@@ -36,6 +45,7 @@ export default function Pagination({
             aria-label={t("pagination.previousPage")}
             aria-disabled={current === 1}
             tabIndex={current === 1 ? -1 : undefined}
+            onClick={() => trackPageClick(Math.max(1, current - 1))}
             className="inline-flex h-9 w-9 items-center justify-center gap-1 rounded-md text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 aria-disabled:pointer-events-none aria-disabled:opacity-50 sm:w-auto sm:pl-2.5 sm:pr-3"
           >
             <HiChevronLeft aria-hidden="true" className="size-4" />
@@ -54,6 +64,7 @@ export default function Pagination({
                 href={getPageHref(page)}
                 aria-label={t("pagination.pageCounter", { current: page, total: totalPages })}
                 aria-current={page === current ? "page" : undefined}
+                onClick={() => trackPageClick(page)}
                 className={clsx(
                   "inline-flex size-9 items-center justify-center rounded-md text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2",
                   page === current && "border border-slate-200 bg-white shadow-sm hover:bg-slate-50",
@@ -71,6 +82,7 @@ export default function Pagination({
             aria-label={t("pagination.nextPage")}
             aria-disabled={current === totalPages}
             tabIndex={current === totalPages ? -1 : undefined}
+            onClick={() => trackPageClick(Math.min(current + 1, totalPages))}
             className="inline-flex h-9 w-9 items-center justify-center gap-1 rounded-md text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 aria-disabled:pointer-events-none aria-disabled:opacity-50 sm:w-auto sm:pl-3 sm:pr-2.5"
           >
             <span className="hidden sm:inline">{t("pagination.nextPage")}</span>

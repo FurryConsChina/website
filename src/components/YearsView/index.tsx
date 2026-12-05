@@ -8,6 +8,7 @@ import SimpleEventCard from "@/components/SimpleEventCard";
 import type { SimpleEventItem } from "@/types/event";
 import { eventGroupByMonth } from "@/utils/event";
 import { monthNumberFormatter } from "@/utils/locale";
+import { sendTrack } from "@/utils/track";
 
 export type YearSummaryItem = {
   year: number | null;
@@ -139,6 +140,12 @@ export default function YearsView({
             <Link
               href={getYearHref(null, defaultYear)}
               aria-current={selectedYear === "unknown" ? "page" : undefined}
+              onClick={() => {
+                sendTrack({
+                  eventName: "click-year-nav",
+                  eventValue: { year: "unknown", from: "unknown" },
+                });
+              }}
               className={clsx(
                 "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs sm:text-sm shrink-0 self-start transition-colors",
                 selectedYear === "unknown"
@@ -213,6 +220,12 @@ export default function YearsView({
                         href={getYearHref(item.year, defaultYear)}
                         aria-current={isActive ? "page" : undefined}
                         aria-label={`${formatYearLabel(item.year)} (${item.count})`}
+                        onClick={() => {
+                          sendTrack({
+                            eventName: "click-year-nav",
+                            eventValue: { year: item.year, from: "chart" },
+                          });
+                        }}
                         className="group relative z-10 flex-1 min-w-[46px] sm:min-w-[52px] flex flex-col items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300 rounded-xl"
                       >
                         <div className="h-32 sm:h-40 w-full flex flex-col items-center justify-end gap-1 px-1 sm:px-1.5">
@@ -280,6 +293,12 @@ export default function YearsView({
               {olderYear && (
                 <Link
                   href={getYearHref(olderYear.year, defaultYear)}
+                  onClick={() => {
+                    sendTrack({
+                      eventName: "click-year-nav",
+                      eventValue: { year: olderYear.year ?? "unknown", from: "prev" },
+                    });
+                  }}
                   className="inline-flex items-center gap-1 rounded-xl bg-gray-100 hover:bg-gray-200/70 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 transition-colors"
                 >
                   <IoChevronBack className="text-sm shrink-0" aria-hidden />
@@ -289,6 +308,12 @@ export default function YearsView({
               {newerYear && (
                 <Link
                   href={getYearHref(newerYear.year, defaultYear)}
+                  onClick={() => {
+                    sendTrack({
+                      eventName: "click-year-nav",
+                      eventValue: { year: newerYear.year ?? "unknown", from: "next" },
+                    });
+                  }}
                   className="inline-flex items-center gap-1 rounded-xl bg-gray-100 hover:bg-gray-200/70 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 transition-colors"
                 >
                   <span>{formatYearLabel(newerYear.year)}</span>

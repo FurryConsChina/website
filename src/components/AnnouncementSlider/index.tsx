@@ -4,6 +4,7 @@ import useEmblaCarousel from "embla-carousel-react";
 import SliderStyle from "./index.module.css";
 import { useRouter } from "next/router";
 import toast from "react-hot-toast";
+import { sendTrack } from "@/utils/track";
 
 const IS_CN_REGION = process.env.NEXT_PUBLIC_REGION === "CN";
 
@@ -26,13 +27,28 @@ function AnnouncementSlider() {
           )}
         >
           有任何建议和反馈，请加入我们的QQ群聊
-          <a target="_blank" href="https://qm.qq.com/q/yIpHnyHg5y" className="underline cursor-pointer font-bold mx-1">
+          <a
+            target="_blank"
+            rel="noreferrer"
+            href="https://qm.qq.com/q/yIpHnyHg5y"
+            onClick={() => {
+              sendTrack({
+                eventName: "click-announcement",
+                eventValue: { action: "join-qq", link: "https://qm.qq.com/q/yIpHnyHg5y" },
+              });
+            }}
+            className="underline cursor-pointer font-bold mx-1"
+          >
             {`630572929 (点我加入)`}
           </a>
           直抒胸臆！或者点
           <span
             className="underline cursor-pointer mx-1 font-bold"
             onClick={() => {
+              sendTrack({
+                eventName: "click-announcement",
+                eventValue: { action: "copy-qq" },
+              });
               navigator.clipboard.writeText("630572929").then(() => toast.success("🥳 复制成功，快去QQ加群吧"));
             }}
           >

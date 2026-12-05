@@ -6,6 +6,7 @@ import { useState } from "react";
 import { FaLanguage } from "react-icons/fa6";
 import { IoCheckmark, IoChevronDown } from "react-icons/io5";
 import { useTranslation } from "next-i18next/pages";
+import { sendTrack } from "@/utils/track";
 
 export const SupportedLocales = [
   { code: "zh-Hans", labelKey: "locale.zhHans" },
@@ -40,7 +41,15 @@ export default function LocaleMenu() {
                       "px-4 py-2 block text-center whitespace-nowrap rounded-md transition-colors",
                       isActive ? "text-red-400 font-bold bg-red-50/60" : "hover:bg-gray-100",
                     )}
-                    onClick={() => setOpen(false)}
+                    onClick={() => {
+                      if (!isActive) {
+                        sendTrack({
+                          eventName: "switch-locale",
+                          eventValue: { from: currentLocale, to: item.code },
+                        });
+                      }
+                      setOpen(false);
+                    }}
                   >
                     {"labelKey" in item ? t(item.labelKey) : item.label}
                   </Link>
@@ -94,6 +103,12 @@ export function MobileLocaleSelector({ onSelect }: { onSelect?: () => void }) {
                     isActive ? "bg-red-50 text-red-500 font-bold" : "text-slate-600 active:bg-gray-100",
                   )}
                   onClick={() => {
+                    if (!isActive) {
+                      sendTrack({
+                        eventName: "switch-locale",
+                        eventValue: { from: currentLocale, to: item.code },
+                      });
+                    }
                     setExpanded(false);
                     onSelect?.();
                   }}

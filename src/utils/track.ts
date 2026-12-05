@@ -4,4 +4,5 @@ export function sendTrack({ eventName, eventValue }: { eventName: string; eventV
   }
   window.gtag?.("event", eventName, eventValue);
   window.umami?.track(eventName, eventValue);
+  window.tinytraffic?.(eventName, { props: eventValue });
 }
