@@ -4,5 +4,10 @@ export function sendTrack({ eventName, eventValue }: { eventName: string; eventV
   }
   window.gtag?.("event", eventName, eventValue);
   window.umami?.track(eventName, eventValue);
-  window.tinytraffic?.(eventName, { props: eventValue });
+  if (process.env.NEXT_PUBLIC_ENABLE_TRACK === "true") {
+    const tinytraffic: TinyTrafficTracker = (window.tinytraffic ??= (...args) => {
+      (tinytraffic.q ??= []).push(args);
+    });
+    tinytraffic(eventName, { props: eventValue });
+  }
 }

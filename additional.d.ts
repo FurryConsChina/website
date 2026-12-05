@@ -9,6 +9,10 @@ interface AnalyticsTracker {
   track: (eventName: string, eventValue?: TrackEventValue) => void;
 }
 
+type TinyTrafficTracker = ((eventName: string, options?: { props?: TrackEventValue }) => void) & {
+  q?: unknown[][];
+};
+
 interface TMapMapInstance {
   on: (eventName: string, handler: () => void) => void;
   destroy?: () => void;
@@ -54,7 +58,7 @@ interface Window {
   gtag?: (command: "event", eventName: string, eventValue?: TrackEventValue) => void;
   TMap?: TMapNamespace;
   umami?: AnalyticsTracker;
-  tinytraffic?: (eventName: string, options?: { props?: TrackEventValue }) => void;
+  tinytraffic?: TinyTrafficTracker;
   CAP_CUSTOM_WASM_URL?: string;
   CAP_CUSTOM_HASHWX_URL?: string;
 }
