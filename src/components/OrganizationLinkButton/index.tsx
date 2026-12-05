@@ -16,6 +16,8 @@ function OrganizationLinkButton({
   onClick,
   bgColorClass,
   label,
+  channel,
+  action = "click",
 }: {
   icon?: ReactNode;
   children: ReactNode;
@@ -23,6 +25,8 @@ function OrganizationLinkButton({
   href?: string;
   bgColorClass?: string;
   label?: ReactNode;
+  channel: string;
+  action?: "click" | "copy";
 }) {
   const className = clsx(
     "flex items-center rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-white w-full text-left md:hover:-translate-x-2 active:opacity-90 shadow transition duration-300 min-w-0",
@@ -33,9 +37,9 @@ function OrganizationLinkButton({
     sendTrack({
       eventName: "click-event-portal",
       eventValue: {
-        label,
+        label: channel,
         link: href,
-        action: "click",
+        action,
       },
     });
   };
@@ -67,13 +71,15 @@ function OrganizationLinkButton({
 }
 
 export const WebsiteButton = ({ href, t }: { href: string; t: TFunction }) => (
-  <OrganizationLinkButton href={href} bgColorClass="bg-sky-400" icon={<HiOutlineHome />}>
+  <OrganizationLinkButton href={href} channel="website" bgColorClass="bg-sky-400" icon={<HiOutlineHome />}>
     {t("organization.website")}
   </OrganizationLinkButton>
 );
 
 export const QQGroupButton = ({ text, t }: { text: string; t: TFunction }) => (
   <OrganizationLinkButton
+    channel="qq"
+    action="copy"
     bgColorClass="bg-[#4d9aff]"
     icon={<FaQq />}
     onClick={() => {
@@ -86,25 +92,27 @@ export const QQGroupButton = ({ text, t }: { text: string; t: TFunction }) => (
 );
 
 export const BiliButton = ({ href, t }: { href: string; t: TFunction }) => (
-  <OrganizationLinkButton bgColorClass="bg-[#fb7299]" href={href} icon={<SiBilibili />}>
+  <OrganizationLinkButton channel="bilibili" bgColorClass="bg-[#fb7299]" href={href} icon={<SiBilibili />}>
     {t("organization.bilibili")}
   </OrganizationLinkButton>
 );
 
 export const WeiboButton = ({ href, t }: { href: string; t: TFunction }) => (
-  <OrganizationLinkButton bgColorClass="bg-[#ff5962]" href={href} icon={<FaWeibo />}>
+  <OrganizationLinkButton channel="weibo" bgColorClass="bg-[#ff5962]" href={href} icon={<FaWeibo />}>
     {t("organization.weibo")}
   </OrganizationLinkButton>
 );
 
 export const TwitterButton = ({ href, t }: { href: string; t: TFunction }) => (
-  <OrganizationLinkButton bgColorClass="bg-[#1da1f2]" href={href} icon={<FaTwitter />}>
+  <OrganizationLinkButton channel="twitter" bgColorClass="bg-[#1da1f2]" href={href} icon={<FaTwitter />}>
     {t("organization.twitter")}
   </OrganizationLinkButton>
 );
 
 export const EmailButton = ({ mail, t }: { mail: string; t: TFunction }) => (
   <OrganizationLinkButton
+    channel="email"
+    action="copy"
     bgColorClass="bg-emerald-500"
     onClick={() => {
       navigator.clipboard.writeText(mail).then(() => toast.success(t("organization.mailCopySuccess")));
@@ -117,25 +125,25 @@ export const EmailButton = ({ mail, t }: { mail: string; t: TFunction }) => (
 );
 
 export const WikifurButton = ({ href, t }: { href: string; t: TFunction }) => (
-  <OrganizationLinkButton bgColorClass="bg-blue-800" href={href} icon={<FaPaw />}>
+  <OrganizationLinkButton channel="wikifur" bgColorClass="bg-blue-800" href={href} icon={<FaPaw />}>
     {t("organization.wikifur")}
   </OrganizationLinkButton>
 );
 
 export const FacebookButton = ({ href, t }: { href: string; t: TFunction }) => (
-  <OrganizationLinkButton bgColorClass="bg-[#1877f2]" href={href} icon={<FaFacebook />}>
+  <OrganizationLinkButton channel="facebook" bgColorClass="bg-[#1877f2]" href={href} icon={<FaFacebook />}>
     {t("organization.facebook")}
   </OrganizationLinkButton>
 );
 
 export const PlurkButton = ({ href, t }: { href: string; t: TFunction }) => (
-  <OrganizationLinkButton bgColorClass="bg-[#FF574D]" href={href} icon={<FaPaw />}>
+  <OrganizationLinkButton channel="plurk" bgColorClass="bg-[#FF574D]" href={href} icon={<FaPaw />}>
     {t("organization.plurk")}
   </OrganizationLinkButton>
 );
 
 export const RednoteButton = ({ href, t }: { href: string; t: TFunction }) => (
-  <OrganizationLinkButton bgColorClass="bg-[#ff2442]" href={href} icon={<SiXiaohongshu />}>
+  <OrganizationLinkButton channel="rednote" bgColorClass="bg-[#ff2442]" href={href} icon={<SiXiaohongshu />}>
     {t("organization.rednote")}
   </OrganizationLinkButton>
 );

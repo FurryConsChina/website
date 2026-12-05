@@ -420,6 +420,10 @@ export default function EventFilterBar({
           <button
             type="button"
             onClick={() => {
+              sendTrack({
+                eventName: "click-filter",
+                eventValue: { filterName: "clear-all", filterValue: true },
+              });
               setActiveTab(null);
               onChange(EMPTY_FILTERS);
             }}

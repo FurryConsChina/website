@@ -91,6 +91,10 @@ export default function Header({ slogan }: { slogan?: string | null }) {
     if (isMenuOpen) {
       handleMenuClick(false);
     }
+    sendTrack({
+      eventName: "open-search-modal",
+      eventValue: {},
+    });
     setIsSearchOpen(true);
   };
 

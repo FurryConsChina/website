@@ -16,6 +16,7 @@ import { getEventCoverImgPath, imageUrl } from "@/utils/imageLoader";
 import { currentSupportLocale, formatLocale } from "@/utils/locale";
 import { eventDescriptionGenerator, keywordGenerator } from "@/utils/meta";
 import { generateEventDetailStructuredData } from "@/utils/structuredData";
+import { sendTrack } from "@/utils/track";
 import { getEventDetailUrl } from "@/utils/url";
 import clsx from "clsx";
 import { GetServerSidePropsContext } from "next";
@@ -144,7 +145,16 @@ export default function EventDetail({ event, pageviewCount }: { event: EventItem
               {priceSummary && (
                 <p aria-label={t("event.aria.price")} className="flex items-center text-gray-500">
                   <IoTicket className="text-gray-500 shrink-0 mr-2" />
-                  <a href="#event-offers" className="tabular-nums hover:text-gray-700 transition-colors">
+                  <a
+                    href="#event-offers"
+                    onClick={() => {
+                      sendTrack({
+                        eventName: "click-event-offers-anchor",
+                        eventValue: { eventName: event.name, urlKey: event.urlKey },
+                      });
+                    }}
+                    className="tabular-nums hover:text-gray-700 transition-colors"
+                  >
                     {priceSummary.formatted
                       ? priceSummary.formatted.isFree
                         ? priceSummary.hasRange
@@ -187,7 +197,15 @@ export default function EventDetail({ event, pageviewCount }: { event: EventItem
                       type="button"
                       role="tab"
                       aria-selected={isActive}
-                      onClick={() => setMobileTab(key)}
+                      onClick={() => {
+                        if (mobileTab !== key) {
+                          sendTrack({
+                            eventName: "switch-event-mobile-tab",
+                            eventValue: { tab: key, urlKey: event.urlKey },
+                          });
+                        }
+                        setMobileTab(key);
+                      }}
                       className={clsx(
                         "relative flex items-center justify-center py-2.5 px-3 text-sm rounded-t-xl transition-colors",
                         isActive

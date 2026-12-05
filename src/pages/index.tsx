@@ -22,6 +22,7 @@ import { DurationType } from "@/types/list";
 import type { EventCardItem } from "@/types/event";
 import { formatLocale, monthNumberFormatter } from "@/utils/locale";
 import { keywordGenerator } from "@/utils/meta";
+import { sendTrack } from "@/utils/track";
 import dayjs from "dayjs";
 
 const VALID_SCALES = new Set<string>(Object.values(EventScale));
@@ -130,7 +131,13 @@ export default function Home(props: {
                 {!filters.includePastEvents && (
                   <button
                     type="button"
-                    onClick={() => handleFilterChange({ ...filters, includePastEvents: true })}
+                    onClick={() => {
+                      sendTrack({
+                        eventName: "click-filter",
+                        eventValue: { filterName: "includePastEvents", filterValue: true, from: "empty-state" },
+                      });
+                      handleFilterChange({ ...filters, includePastEvents: true });
+                    }}
                     className="px-4 py-2 rounded-xl bg-red-400 text-white text-sm font-bold active:bg-red-500 transition-colors"
                   >
                     {t("event.filter.searchWithPast")}
@@ -138,7 +145,13 @@ export default function Home(props: {
                 )}
                 <button
                   type="button"
-                  onClick={() => handleFilterChange(EMPTY_FILTERS)}
+                  onClick={() => {
+                    sendTrack({
+                      eventName: "click-filter",
+                      eventValue: { filterName: "clear-all", filterValue: true, from: "empty-state" },
+                    });
+                    handleFilterChange(EMPTY_FILTERS);
+                  }}
                   className="px-4 py-2 rounded-xl bg-[#f5f5f7] text-gray-600 text-sm font-medium active:bg-gray-200 transition-colors"
                 >
                   {t("event.filter.clearAll")}
