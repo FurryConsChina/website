@@ -20,7 +20,13 @@ export default function Document() {
           />
         )}
         {isEnableTrack && (
-          <Script data-domain="furrycons.cn" strategy="lazyOnload" defer src="https://tt.furrycons.cn/js/script.js" />
+          <Script
+            data-domain="furrycons.cn"
+            data-outbound="false"
+            strategy="lazyOnload"
+            defer
+            src="https://tt.furrycons.cn/js/script.js"
+          />
         )}
         {isEnableTrack && (
           <Script id="baidu-track" type="text/javascript" strategy="lazyOnload" async>
