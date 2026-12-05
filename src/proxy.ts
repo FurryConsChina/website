@@ -1,59 +1,40 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const redirectData: Record<string, { destination: string; permanent: boolean }> = {
-  "/UTFG": {
-    destination: "/utfg",
-    permanent: true,
-  },
-  "/furryCMF": {
-    destination: "/furrycmf",
-    permanent: true,
-  },
-  "/FCC": {
-    destination: "/fcc",
-    permanent: true,
-  },
-  "/Furrybarqiwuzhi": {
-    destination: "/furrybarqiwuzhi",
-    permanent: true,
-  },
-  "/Dreams": {
-    destination: "/dreams",
-    permanent: true,
-  },
-  "/ssj": {
-    destination: "/hbf",
-    permanent: true,
-  },
+const legacyOrganizationSlugs: Record<string, string> = {
+  UTFG: "utfg",
+  furryCMF: "furrycmf",
+  FCC: "fcc",
+  Furrybarqiwuzhi: "furrybarqiwuzhi",
+  Dreams: "dreams",
+  ssj: "hbf",
 };
 
 export default function proxy(request: NextRequest) {
-  const pathname = request.nextUrl.pathname;
-  const locale = request.nextUrl.locale;
+  const { pathname, search, locale } = request.nextUrl;
   const localePrefix = locale && locale !== "zh-Hans" ? `/${locale}` : "";
+  const pathSegments = pathname.split("/").filter(Boolean);
 
-  const exactMatch = redirectData[pathname];
-  if (exactMatch) {
-    return NextResponse.redirect(
-      new URL(`${localePrefix}${exactMatch.destination}`, request.url),
-      exactMatch.permanent ? 308 : 307,
-    );
+  // 1. 旧根路径 /:legacyOrg 或新前缀 /organization/:legacyOrg 直接 308 到规范展商详情页
+  if (pathSegments.length === 1) {
+    const targetSlug = legacyOrganizationSlugs[pathSegments[0]];
+    if (targetSlug) {
+      return NextResponse.redirect(new URL(`${localePrefix}/organization/${targetSlug}${search}`, request.url), 308);
+    }
   }
 
-  // 2. 进行动态 slug 匹配（/:org/:slug 格式）
-  // 提取路径的第一部分（组织名）
-  const pathSegments = pathname.split("/").filter(Boolean);
-  if (pathSegments.length >= 2) {
-    const orgPath = "/" + pathSegments[0];
-    const redirectEntry = redirectData[orgPath];
+  if (pathSegments.length === 2 && pathSegments[0] === "organization") {
+    const targetSlug = legacyOrganizationSlugs[pathSegments[1]];
+    if (targetSlug) {
+      return NextResponse.redirect(new URL(`${localePrefix}/organization/${targetSlug}${search}`, request.url), 308);
+    }
+  }
 
-    if (redirectEntry) {
-      // 提取 slug 部分（路径的第二部分及之后的所有部分）
+  // 2. 旧版活动路径 /:legacyOrg/:slug 规范化展商 slug 后交由 /[organization]/[slug] 301 到 /event/[urlKey]
+  if (pathSegments.length >= 2 && pathSegments[0] !== "organization") {
+    const targetSlug = legacyOrganizationSlugs[pathSegments[0]];
+    if (targetSlug) {
       const slug = pathSegments.slice(1).join("/");
-      if (slug) {
-        const destination = `${redirectEntry.destination}/${slug}`;
-        return NextResponse.redirect(new URL(`${localePrefix}${destination}`, request.url), 308);
-      }
+      return NextResponse.redirect(new URL(`${localePrefix}/${targetSlug}/${slug}`, request.url), 308);
     }
   }
 

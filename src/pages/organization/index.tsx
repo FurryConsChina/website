@@ -11,6 +11,7 @@ import { OrganizationListItem } from "@/types/organization";
 import { OrganizationPageMeta } from "@/utils/meta";
 import { currentSupportLocale } from "@/utils/locale";
 import { breadcrumbGenerator } from "@/utils/structuredData";
+import { getOrganizationDetailUrl } from "@/utils/url";
 
 export default function OrganizationPage({ organizations }: { organizations: OrganizationListItem[] }) {
   const groupByStatusOrganizations = groupBy(organizations, (o) => o.status);
@@ -40,15 +41,18 @@ export default function OrganizationPage({ organizations }: { organizations: Org
 
 function OrganizationItem({ organization }: { organization: OrganizationListItem }) {
   const { t } = useTranslation();
+  const organizationHref = organization.slug
+    ? getOrganizationDetailUrl({ organizationSlug: organization.slug })
+    : "/organization";
 
   return (
     <Link
-      href={organization.slug || ""}
+      href={organizationHref}
       onClick={() =>
         sendTrack({
           eventName: "click-organization-card",
           eventValue: {
-            href: organization.slug,
+            href: organizationHref,
             from: "organization list",
           },
         })

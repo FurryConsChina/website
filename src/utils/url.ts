@@ -3,14 +3,14 @@ import { currentSupportLocale } from "@/utils/locale";
 
 export function getOrganizationDetailUrl({
   organizationSlug,
-  locale,
+  locale = "zh-Hans",
   fullUrl = false,
 }: {
   organizationSlug: string;
-  locale: currentSupportLocale;
+  locale?: currentSupportLocale;
   fullUrl?: boolean;
 }) {
-  let path = `/${organizationSlug}`;
+  let path = `/organization/${organizationSlug}`;
 
   if (locale !== "zh-Hans") {
     path = `/${locale}${path}`;

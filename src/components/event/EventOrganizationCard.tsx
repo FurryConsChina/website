@@ -16,6 +16,7 @@ import type { EventItem } from "@/types/event";
 import { getEventOrganizations } from "@/utils/event";
 import { getOrganizationLink } from "@/utils/organization";
 import { sendTrack } from "@/utils/track";
+import { getOrganizationDetailUrl } from "@/utils/url";
 import clsx from "clsx";
 import { useTranslation } from "next-i18next/pages";
 import Link from "next/link";
@@ -40,7 +41,7 @@ export default function EventOrganizationCard(props: EventOrganizationCardProps)
 
   if (!organization) return null;
 
-  const organizationProfileHref = `/${organization.slug}`;
+  const organizationProfileHref = getOrganizationDetailUrl({ organizationSlug: organization.slug });
   const website = getOrganizationLink(organization, OrganizationLinkType.Website);
   const qqGroup = getOrganizationLink(organization, OrganizationLinkType.QQGroup);
   const bilibili = getOrganizationLink(organization, OrganizationLinkType.Bilibili);
