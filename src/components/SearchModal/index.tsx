@@ -11,7 +11,7 @@ import Image from "@/components/Image";
 import type { SearchAPIResponse, SearchEventHit, SearchOrganizationHit, SearchRegionHit } from "@/pages/api/search";
 import { getEventCoverImgPath } from "@/utils/imageLoader";
 import { sendTrack } from "@/utils/track";
-import { getEventDetailUrl } from "@/utils/url";
+import { getEventDetailUrl, getOrganizationDetailUrl } from "@/utils/url";
 
 const RECENT_STORAGE_KEY = "fec_recent_searches";
 const MAX_RECENT_SEARCHES = 5;
@@ -206,7 +206,7 @@ export default function SearchModal({ open, onClose }: { open: boolean; onClose:
         eventName: "click-filter",
         eventValue: { filterName: "search-modal-org", filterValue: target.hit.slug },
       });
-      void router.push(`/${target.hit.slug}`);
+      void router.push(getOrganizationDetailUrl({ organizationSlug: target.hit.slug }));
       return;
     }
 

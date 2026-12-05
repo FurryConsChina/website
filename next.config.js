@@ -30,7 +30,7 @@ const nextConfig = {
     return [
       {
         source: "/%E5%BE%BD%E5%85%BD%E6%B1%87",
-        destination: "/huishouhui",
+        destination: "/organization/huishouhui",
         permanent: true,
       },
       {

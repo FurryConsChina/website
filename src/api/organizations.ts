@@ -19,7 +19,7 @@ export class OrganizationsAPI {
       organization: Organization;
       firstEventStartAt: string | null;
       latestEventStartAt: string | null;
-    }>(`website/organization/${slug}`);
+    }>(`website/organization/${encodeURIComponent(slug)}`);
 
     return response.data;
   }
@@ -28,9 +28,12 @@ export class OrganizationsAPI {
     slug: string,
     params: { current: number; pageSize: number; orderByStartAt?: "asc" | "desc" },
   ) {
-    const response = await API.get<ListResponse<OrganizationEventItem>>(`website/organization/${slug}/events`, {
-      params,
-    });
+    const response = await API.get<ListResponse<OrganizationEventItem>>(
+      `website/organization/${encodeURIComponent(slug)}/events`,
+      {
+        params,
+      },
+    );
 
     return response.data;
   }

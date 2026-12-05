@@ -5,7 +5,7 @@ export const useCurrentPath = () => {
 
   const isCurrentPath = (path: string, includeChild = false) => {
     if (includeChild) {
-      return pathname.includes(path);
+      return pathname === path || pathname.startsWith(`${path}/`);
     }
     return pathname === path;
   };
