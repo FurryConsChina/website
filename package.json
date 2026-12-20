@@ -17,7 +17,7 @@
   "dependencies": {
     "@cap.js/widget": "^0.1.65",
     "@headlessui/react": "^2.2.10",
-    "@next/third-parties": "^16.5.0",
+    "@next/third-parties": "^16.5.3",
     "@sentry/nextjs": "^10.78.0",
     "axios": "^1.22.0",
     "clsx": "^2.1.1",
@@ -26,7 +26,7 @@
     "embla-carousel-react": "^8.6.0",
     "es-toolkit": "^1.53.2",
     "i18next": "^27.2.10",
-    "next": "16.5.0",
+    "next": "16.5.3",
     "next-i18next": "^16.5.2",
     "nuqs": "^2.10.3",
     "react": "19.3.1",
@@ -37,13 +37,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@next/bundle-analyzer": "^16.5.0",
+    "@next/bundle-analyzer": "^16.5.3",
     "@types/node": "24.19.4",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "autoprefixer": "^10.7.1",
     "eslint": "10.16.0",
-    "eslint-config-next": "16.5.0",
+    "eslint-config-next": "16.5.3",
     "git-revision-webpack-plugin": "^5.0.0",
     "oxfmt": "0.81.0",
     "postcss": "^8.5.34",
