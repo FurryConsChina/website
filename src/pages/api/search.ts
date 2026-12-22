@@ -105,7 +105,7 @@ export default async function handler(
       }));
 
     const events: SearchEventHit[] = eventData.records.map((event) => {
-      const { primary } = getEventOrganizations(event);
+      const organizations = getEventOrganizations(event);
       return {
         id: event.id,
         urlKey: event.urlKey,
@@ -113,7 +113,7 @@ export default async function handler(
         startAt: event.startAt,
         endAt: event.endAt,
         regionName: event.region?.localName ?? event.region?.name ?? null,
-        organizationName: primary?.name ?? null,
+        organizationName: organizations.map((organization) => organization.name).join("、") || null,
         placeName: event.place?.name ?? null,
         placeAddress: event.place?.address ?? null,
         features: event.features.map((feature) => feature.name),

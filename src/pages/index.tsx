@@ -359,29 +359,25 @@ export async function getServerSideProps({ locale = "zh-Hans", query, res }: Get
       nowTimestamp,
       regions,
       features,
-      events: events.records.map((event) => {
-        const { primary, others } = getEventOrganizations(event);
-        return {
-          id: event.id,
-          urlKey: event.urlKey,
-          name: event.name,
-          startAt: event.startAt,
-          endAt: event.endAt,
-          scale: event.scale,
-          type: event.type,
-          locationType: event.locationType,
-          placeName: event.place?.name ?? null,
-          region: event.region ? { localName: event.region.localName ?? null } : null,
-          organization: primary ? { slug: primary.slug, name: primary.name } : null,
-          organizations: others.map((organization) => ({
-            slug: organization.slug,
-            name: organization.name,
-          })),
-          features: event.features.map((feature) => ({ name: feature.name })),
-          thumbnail: event.thumbnail,
-          media: event.media?.images ? { images: event.media.images.map((image) => ({ url: image.url })) } : null,
-        };
-      }),
+      events: events.records.map((event) => ({
+        id: event.id,
+        urlKey: event.urlKey,
+        name: event.name,
+        startAt: event.startAt,
+        endAt: event.endAt,
+        scale: event.scale,
+        type: event.type,
+        locationType: event.locationType,
+        placeName: event.place?.name ?? null,
+        region: event.region ? { localName: event.region.localName ?? null } : null,
+        organizations: getEventOrganizations(event).map((organization) => ({
+          slug: organization.slug,
+          name: organization.name,
+        })),
+        features: event.features.map((feature) => ({ name: feature.name })),
+        thumbnail: event.thumbnail,
+        media: event.media?.images ? { images: event.media.images.map((image) => ({ url: image.url })) } : null,
+      })),
       headMetas: {
         keywords: keywordGenerator({
           page: "home",

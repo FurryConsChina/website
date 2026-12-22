@@ -13,6 +13,7 @@ function SimpleEventCard({ event }: { event: SimpleEventItem }) {
   const eventUrl = getEventDetailUrl({ urlKey: event.urlKey });
   const dateFormat = t("date.monthDay") || "MM月DD日";
   const dayjsLocale = getDayjsLocale(i18n.language);
+  const organizationNames = event.organizations.map((o) => o.name).join("·");
 
   return (
     <Link
@@ -31,7 +32,9 @@ function SimpleEventCard({ event }: { event: SimpleEventItem }) {
     >
       <div className="z-10 relative pointer-events-none p-2.5 sm:p-2">
         <h4 className="tracking-wide text-slate-700 font-bold text-sm sm:text-base text-center group-hover:text-red-400 transition">{`${event.region?.localName} · ${event.name}`}</h4>
-        <p className="text-center text-slate-600 text-xs sm:text-sm mt-0.5">{event.organization?.name}</p>
+        {organizationNames && (
+          <p className="text-center text-slate-600 text-xs sm:text-sm mt-0.5">{organizationNames}</p>
+        )}
         {event.startAt && event.endAt && (
           <p className="text-center text-slate-500 text-xs sm:text-sm mt-0.5">
             {event.startAt && <span>{dayjs(event.startAt).locale(dayjsLocale).format(dateFormat)}</span>}-

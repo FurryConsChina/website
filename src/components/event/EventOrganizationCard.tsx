@@ -32,8 +32,7 @@ type EventOrganizationCardProps = {
 
 export default function EventOrganizationCard(props: EventOrganizationCardProps) {
   const { t } = useTranslation();
-  const { primary, others } = getEventOrganizations(props.event);
-  const orgList = primary ? [primary, ...others] : others;
+  const orgList = getEventOrganizations(props.event);
   const [activeIndex, setActiveIndex] = useState(0);
   const showOrgSwitcher = orgList.length > 1;
 

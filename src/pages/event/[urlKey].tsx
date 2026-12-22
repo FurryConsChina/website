@@ -34,8 +34,10 @@ export default function EventDetail({ event, pageviewCount }: { event: EventItem
   const { t, i18n } = useTranslation();
 
   const finalEventCoverImage = getEventCoverImgPath(event);
-  const { primary: primaryOrganization, others: coOrganizations } = getEventOrganizations(event);
-  const hostOrganizations = primaryOrganization ? [primaryOrganization, ...coOrganizations] : coOrganizations;
+  const hostOrganizations = getEventOrganizations(event);
+  const hostOrganizationNames = hostOrganizations
+    .map((organization) => organization.name)
+    .join(i18n.language === "en" ? ", " : "、");
 
   const showDescriptionContainer = !!(event.detail || event.media?.images?.length);
   const hasValidCoordinates = parseCoordinates(event.location.place?.latitude, event.location.place?.longitude).isValid;
@@ -95,9 +97,10 @@ export default function EventDetail({ event, pageviewCount }: { event: EventItem
               </h1>
             </div>
             <h2 className="text-gray-600 text-xs sm:text-sm flex flex-wrap items-center gap-2 mt-1">
-              {t("event.hostBy", {
-                hostName: hostOrganizations.map((organization) => organization.name).join("、"),
-              })}
+              {hostOrganizationNames &&
+                t("event.hostBy", {
+                  hostName: hostOrganizationNames,
+                })}
               <PageviewTag count={pageviewCount} />
             </h2>
 
@@ -391,7 +394,10 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       path: pageviewPath,
     }).catch((): null => null);
 
-    const { primary: primaryOrganization } = getEventOrganizations(event);
+    const hostOrganizations = getEventOrganizations(event);
+    const organizerNames = hostOrganizations
+      .map((organization) => organization.name)
+      .join(appLocale === "en" ? ", " : "、");
 
     return {
       props: {
@@ -399,7 +405,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
         pageviewCount: pv,
         feedbackTarget: { type: "event", id: event.id },
         headMetas: {
-          title: `${event.name}-${primaryOrganization?.name ?? ""}`,
+          title: organizerNames ? `${event.name}-${organizerNames}` : event.name,
           keywords: keywordGenerator({
             page: "event",
             locale: appLocale,
@@ -409,7 +415,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
               city: event.location.region?.localName || undefined,
             },
           }),
-          des: eventDescriptionGenerator(appLocale, { ...event, organization: primaryOrganization }),
+          des: eventDescriptionGenerator(appLocale, { ...event, organizations: hostOrganizations }),
           url: getEventDetailUrl({
             urlKey: event.urlKey,
             locale: appLocale,

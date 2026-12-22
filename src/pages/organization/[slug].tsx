@@ -629,26 +629,22 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     ]);
 
     const validOrganization = data.organization;
-    const validEvents: EventCardItem[] = events.records.map((e) => {
-      const { primary, others } = getEventOrganizations(e);
-      return {
-        id: e.id,
-        urlKey: e.urlKey,
-        name: e.name,
-        startAt: e.startAt,
-        endAt: e.endAt,
-        scale: e.scale,
-        type: e.type,
-        locationType: e.locationType,
-        placeName: e.place?.name ?? null,
-        region: e.region ? { localName: e.region.localName } : null,
-        organization: primary ? { slug: primary.slug, name: primary.name } : null,
-        organizations: others.map((o) => ({ slug: o.slug, name: o.name })),
-        features: e.features.map((f) => ({ name: f.name })),
-        thumbnail: e.thumbnail ?? null,
-        media: null,
-      };
-    });
+    const validEvents: EventCardItem[] = events.records.map((e) => ({
+      id: e.id,
+      urlKey: e.urlKey,
+      name: e.name,
+      startAt: e.startAt,
+      endAt: e.endAt,
+      scale: e.scale,
+      type: e.type,
+      locationType: e.locationType,
+      placeName: e.place?.name ?? null,
+      region: e.region ? { localName: e.region.localName } : null,
+      organizations: getEventOrganizations(e).map((o) => ({ slug: o.slug, name: o.name })),
+      features: e.features.map((f) => ({ name: f.name })),
+      thumbnail: e.thumbnail ?? null,
+      media: null,
+    }));
 
     return {
       props: {
