@@ -14,17 +14,32 @@ export function generateEventDetailStructuredData({
   locale: currentSupportLocale;
 }) {
   const organizerLabel = locale === "en" ? "Organizers" : "展商";
-  const { primary: primaryOrganization } = getEventOrganizations(event);
+  const organizations = getEventOrganizations(event);
+  const leadOrganization = organizations[0] ?? null;
   // getServerSideProps 的返回值必须可 JSON 序列化，undefined 会报错，可空字段统一回退为 null。
   const organizationListUrl = toAbsoluteUrl(locale === "zh-Hans" ? "/organization" : `/${locale}/organization`) ?? null;
-  const organizationUrl = primaryOrganization
-    ? getOrganizationDetailUrl({
-        organizationSlug: primaryOrganization.slug,
-        locale,
-        fullUrl: true,
-      })
-    : null;
-  const organizationName = primaryOrganization?.name ?? null;
+  const organizerEntities = organizations.map((organization) => ({
+    "@type": "Organization",
+    name: organization.name,
+    url: getOrganizationDetailUrl({
+      organizationSlug: organization.slug,
+      locale,
+      fullUrl: true,
+    }),
+  }));
+  const organizerField =
+    organizerEntities.length === 1 ? organizerEntities[0] : organizerEntities.length > 1 ? organizerEntities : null;
+  const organizerNames =
+    organizations
+      .map((organization) => organization.name.trim())
+      .filter(Boolean)
+      .join(locale === "en" ? ", " : "、") || null;
+  const creatorEntities = organizations.map((organization) => ({
+    "@type": "Organization",
+    name: organization.name,
+  }));
+  const creatorField =
+    creatorEntities.length === 1 ? creatorEntities[0] : creatorEntities.length > 1 ? creatorEntities : null;
   const placeAddress = event.location.place?.address ?? null;
   const eventUrl = toAbsoluteUrl(getEventDetailUrl({ urlKey: event.urlKey, locale }));
   const offers = event.offers.map((offer) => {
@@ -52,15 +67,23 @@ export function generateEventDetailStructuredData({
           name: organizerLabel,
           item: organizationListUrl,
         },
+        ...(leadOrganization
+          ? [
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: leadOrganization.name,
+                item: getOrganizationDetailUrl({
+                  organizationSlug: leadOrganization.slug,
+                  locale,
+                  fullUrl: true,
+                }),
+              },
+            ]
+          : []),
         {
           "@type": "ListItem",
-          position: 2,
-          name: organizationName,
-          item: organizationUrl,
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
+          position: leadOrganization ? 3 : 2,
           name: event?.name,
         },
       ],
@@ -95,23 +118,16 @@ export function generateEventDetailStructuredData({
       //   "@type": "PerformingGroup",
       //   name: "Kira and Morrison",
       // },
-      organizer: {
-        "@type": "Organization",
-        name: organizationName,
-        url: organizationUrl,
-      },
+      ...(organizerField ? { organizer: organizerField } : {}),
     },
     imageObject: [...(event?.thumbnail ? [{ url: event.thumbnail }] : []), ...(event?.media?.images || [])].map(
       (image) => ({
         "@context": "https://schema.org/",
         "@type": "ImageObject",
         contentUrl: imageUrl(image.url),
-        creditText: organizationName,
-        creator: {
-          "@type": "Organization",
-          name: organizationName,
-        },
-        copyrightNotice: organizationName,
+        creditText: organizerNames,
+        ...(creatorField ? { creator: creatorField } : {}),
+        copyrightNotice: organizerNames,
         license: "https://creativecommons.org/licenses/by-nc/4.0/",
         acquireLicensePage: "https://docs.furrycons.cn/blog/about",
       }),

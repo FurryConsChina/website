@@ -87,13 +87,18 @@ export function getEventOfferPriceSummary(offers: EventOffer[]) {
   };
 }
 
-/** 从主办关联中拆出显式标记的主办组织（isPrimary）与其余协办组织；未标记时主办为空，不做猜测。 */
-export function getEventOrganizations<T>(event: { organizers: { isPrimary: boolean; organization: T }[] }) {
-  const primary = event.organizers.find((organizer) => organizer.isPrimary)?.organization ?? null;
-  const others = event.organizers
-    .map((organizer) => organizer.organization)
-    .filter((organization) => organization !== primary);
-  return { primary, others };
+/** 返回活动的所有展方列表，显式标记的主办方（isPrimary）排在最前，其余保持原顺序。 */
+export function getEventOrganizations<T>(event: { organizers: { isPrimary: boolean; organization: T }[] }): T[] {
+  const primaries: T[] = [];
+  const others: T[] = [];
+  for (const organizer of event.organizers) {
+    if (organizer.isPrimary) {
+      primaries.push(organizer.organization);
+    } else {
+      others.push(organizer.organization);
+    }
+  }
+  return [...primaries, ...others];
 }
 type EventListable = {
   startAt: string | null;

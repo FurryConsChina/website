@@ -60,19 +60,19 @@ export async function getYearsPageProps({
         })
       : { records: [], total: 0 };
 
-  const slimEvents: SimpleEventItem[] = eventData.records.map((event) => {
-    const { primary } = getEventOrganizations(event);
-    return {
-      id: event.id,
-      urlKey: event.urlKey,
-      name: event.name,
-      startAt: event.startAt,
-      endAt: event.endAt,
-      scale: event.scale,
-      region: event.region ? { localName: event.region.localName } : null,
-      organization: primary ? { slug: primary.slug, name: primary.name } : null,
-    };
-  });
+  const slimEvents: SimpleEventItem[] = eventData.records.map((event) => ({
+    id: event.id,
+    urlKey: event.urlKey,
+    name: event.name,
+    startAt: event.startAt,
+    endAt: event.endAt,
+    scale: event.scale,
+    region: event.region ? { localName: event.region.localName } : null,
+    organizations: getEventOrganizations(event).map((organization) => ({
+      slug: organization.slug,
+      name: organization.name,
+    })),
+  }));
 
   const citiesCovered = new Set(eventData.records.map((event) => event.region?.id).filter(Boolean)).size;
 

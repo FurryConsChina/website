@@ -235,7 +235,7 @@ function eventDescriptionGenerator(
   locale: currentSupportLocale,
   event: {
     name?: string;
-    organization?: { name: string } | null;
+    organizations?: { name: string }[];
     location: {
       place: { address: string | null } | null;
       region: { localName: string | null } | null;
@@ -248,37 +248,45 @@ function eventDescriptionGenerator(
     return defaultDescriptionGenerator(locale);
   }
   const venue = `${event.location.region?.localName || ""}${event.location.place?.address || ""}`.trim();
+  const organizerNames = (event.organizations ?? [])
+    .map((organization) => organization.name.trim())
+    .filter(Boolean)
+    .join(locale === "en" ? ", " : "、");
 
   switch (locale) {
     case "zh-Hans":
-    default:
+    default: {
+      const intro = organizerNames ? `“${event?.name}”是由“${organizerNames}”举办的兽展` : `“${event?.name}”是一场兽展`;
       return event.startAt && event.endAt
-        ? `“${event?.name}”是由“${event?.organization?.name}”举办的兽展，展会定于${formatDate(
+        ? `${intro}，展会定于${formatDate(
             event?.startAt,
             "YYYY年MM月DD日",
             locale,
           )}至${formatDate(event?.endAt, "YYYY年MM月DD日", locale)}${venue ? `在“${venue}”举办` : "举办"}`
-        : `“${event?.name}”是由“${event?.organization?.name}”举办的兽展，展会的举办时间还没有公布，${venue ? `预计将在“${venue}”举办` : "举办地点暂未公布"}`;
-    case "zh-Hant":
+        : `${intro}，展会的举办时间还没有公布，${venue ? `预计将在“${venue}”举办` : "举办地点暂未公布"}`;
+    }
+    case "zh-Hant": {
+      const intro = organizerNames ? `“${event?.name}”是由“${organizerNames}”舉辦的獸展` : `“${event?.name}”是一場獸展`;
       return event.startAt && event.endAt
-        ? `“${event?.name}”是由“${event?.organization?.name}”舉辦的獸展，展會定於${formatDate(
+        ? `${intro}，展會定於${formatDate(
             event?.startAt,
             "YYYY年MM月DD日",
             locale,
           )}至${formatDate(event?.endAt, "YYYY年MM月DD日", locale)}${venue ? `在“${venue}”舉辦` : "舉辦"}`
-        : `“${event?.name}”是由“${event?.organization?.name}”舉辦的獸展，展會的舉辦時間還沒有公佈，${venue ? `預計將在“${venue}”舉辦` : "舉辦地點暫未公佈"}`;
-    case "en":
+        : `${intro}，展會的舉辦時間還沒有公佈，${venue ? `預計將在“${venue}”舉辦` : "舉辦地點暫未公佈"}`;
+    }
+    case "en": {
+      const intro = organizerNames
+        ? `"${event?.name}" is a furry convention organized by "${organizerNames}".`
+        : `"${event?.name}" is a furry convention.`;
       return event.startAt && event.endAt
-        ? `"${event?.name}" is a furry convention organized by "${
-            event?.organization?.name
-          }". The event is scheduled to be held from ${formatDate(
+        ? `${intro} The event is scheduled to be held from ${formatDate(
             event?.startAt,
             "MMMM DD, YYYY",
             locale,
           )} to ${formatDate(event?.endAt, "MMMM DD, YYYY", locale)}${venue ? ` at "${venue}".` : "."}`
-        : `"${event?.name}" is a furry convention organized by "${
-            event?.organization?.name
-          }". The event date has not been announced yet${venue ? ` and is expected to be held at "${venue}".` : ", and the venue has not been announced yet."}`;
+        : `${intro} The event date has not been announced yet${venue ? ` and is expected to be held at "${venue}".` : ", and the venue has not been announced yet."}`;
+    }
   }
 }
 

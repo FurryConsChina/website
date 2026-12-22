@@ -35,7 +35,7 @@ type CityEventItem = {
   startAt: string | null;
   endAt: string | null;
   thumbnail: string | null;
-  organization: { name: string; slug: string } | null;
+  organizations: { name: string; slug: string }[];
 };
 
 export default function CityDetail({ region, events }: { region: CitySummary; events: ListResponse<CityEventItem> }) {
@@ -184,8 +184,10 @@ function MonthSection({ events }: { events: CityEventItem[] }) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
 
           <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4">
-            {event.organization?.name && (
-              <div className="text-xs font-medium text-white/80 truncate">{event.organization.name}</div>
+            {event.organizations.length > 0 && (
+              <div className="text-xs font-medium text-white/80 truncate">
+                {event.organizations.map((o) => o.name).join("·")}
+              </div>
             )}
             <h4 className="mt-0.5 text-base sm:text-lg font-bold text-white line-clamp-2 leading-snug">{event.name}</h4>
             {event.startAt && (
@@ -246,18 +248,18 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       };
     }
 
-    const parsedEvents: CityEventItem[] = regionEvents.records.map((event) => {
-      const { primary } = getEventOrganizations(event);
-      return {
-        id: event.id,
-        urlKey: event.urlKey,
-        name: event.name,
-        startAt: event.startAt,
-        endAt: event.endAt,
-        thumbnail: event.thumbnail ?? null,
-        organization: primary ? { slug: primary.slug, name: primary.name } : null,
-      };
-    });
+    const parsedEvents: CityEventItem[] = regionEvents.records.map((event) => ({
+      id: event.id,
+      urlKey: event.urlKey,
+      name: event.name,
+      startAt: event.startAt,
+      endAt: event.endAt,
+      thumbnail: event.thumbnail ?? null,
+      organizations: getEventOrganizations(event).map((organization) => ({
+        slug: organization.slug,
+        name: organization.name,
+      })),
+    }));
 
     return {
       props: {

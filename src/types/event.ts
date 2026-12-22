@@ -160,7 +160,6 @@ export type EventCardItem = {
   locationType: string | null;
   placeName: string | null;
   region: { localName: string | null } | null;
-  organization: { slug: string; name: string } | null;
   organizations: { slug: string; name: string }[];
   features: { name: string }[];
   thumbnail?: string | null;
@@ -175,5 +174,5 @@ export type SimpleEventItem = {
   endAt: string | null;
   scale: string;
   region: { localName: string | null } | null;
-  organization: { slug: string; name: string } | null;
+  organizations: { slug: string; name: string }[];
 };
