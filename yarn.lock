@@ -3196,6 +3196,21 @@ __metadata:
   languageName: node
   linkType: hard
 
+"axios-cache-interceptor@npm:^1.13.4":
+  version: 1.13.4
+  resolution: "axios-cache-interceptor@npm:1.13.4"
+  dependencies:
+    cache-parser: "npm:^1.2.6"
+    fast-defer: "npm:^1.1.9"
+    http-vary: "npm:^1.0.3"
+    object-code: "npm:^2.0.0"
+    try: "npm:^1.0.3"
+  peerDependencies:
+    axios: ^1.19.0
+  checksum: 10/c05b94d1de2335600b35ecc7696f5d02bf50333ddb818ca9bfd139c49d364588726796d96dcdaeea6f193318c54879200238b39935b48fb4f6f8b16381229ab1
+  languageName: node
+  linkType: hard
+
 "axios@npm:^1.23.0":
   version: 1.23.0
   resolution: "axios@npm:1.23.0"
@@ -3284,6 +3299,13 @@ __metadata:
   bin:
     browserslist: cli.js
   checksum: 10/4c3e198b6dc6a3660f6e92dbe6db9391d7d8d768a88c7c0520c7598421fdcb197afdb61b6e9e440ad155c5985b0937808aaa95b9a7a3486bc46b65edba0e9848
+  languageName: node
+  linkType: hard
+
+"cache-parser@npm:^1.2.6":
+  version: 1.2.6
+  resolution: "cache-parser@npm:1.2.6"
+  checksum: 10/e40ab0d8677d58873c71cd602750a8d85566104b9b45d6e216125009a27f28c3bd04bdeb4bb3a0afa48da401197e6dd6aa291e9b71493b8c05b3e90154dc98f5
   languageName: node
   linkType: hard
 
@@ -4206,6 +4228,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"fast-defer@npm:^1.1.9":
+  version: 1.1.9
+  resolution: "fast-defer@npm:1.1.9"
+  checksum: 10/9aea55eccc52046e95d430d0dabae1b49ead18ad5d911c9e3a504052086b54845d9b53ec2b4291831f06dbebd3223d2c12f98ad3242dd7dbd2894c4c8fbb47f8
+  languageName: node
+  linkType: hard
+
 "fast-glob@npm:3.3.1":
   version: 3.3.1
   resolution: "fast-glob@npm:3.3.1"
@@ -4416,6 +4445,7 @@ __metadata:
     "@types/react-dom": "npm:19.3.0"
     autoprefixer: "npm:^10.7.1"
     axios: "npm:^1.23.0"
+    axios-cache-interceptor: "npm:^1.13.4"
     clsx: "npm:^2.1.1"
     dayjs: "npm:^1.11.23"
     embla-carousel-autoplay: "npm:^8.6.0"
@@ -4705,6 +4735,13 @@ __metadata:
   version: 4.0.1
   resolution: "html-parse-stringify@npm:4.0.1"
   checksum: 10/c30ce1fbc81c32c87808d8a527519a7524c73499b223cf2002e9fddd49ecf98626ee8c13bb011a3cc283803831d67fdb75ae9f566666d05c915e460d5b5016cc
+  languageName: node
+  linkType: hard
+
+"http-vary@npm:^1.0.3":
+  version: 1.0.4
+  resolution: "http-vary@npm:1.0.4"
+  checksum: 10/183bc7b7727b3b41bb689af53d7cf83b90e2603efcb50ec5b6b3719d1f31e9117c6779f7bb5a67962456a902a036915d3955c7264e01d2a615b5a0ef2f5b2357
   languageName: node
   linkType: hard
 
@@ -5596,6 +5633,13 @@ __metadata:
   version: 4.1.1
   resolution: "object-assign@npm:4.1.1"
   checksum: 10/fcc6e4ea8c7fe48abfbb552578b1c53e0d194086e2e6bbbf59e0a536381a292f39943c6e9628af05b5528aa5e3318bb30d6b2e53cadaf5b8fe9e12c4b69af23f
+  languageName: node
+  linkType: hard
+
+"object-code@npm:^2.0.0":
+  version: 2.0.0
+  resolution: "object-code@npm:2.0.0"
+  checksum: 10/fc70faec7cc2370e64df1373fae146f061881d106d94eceb26fc41e64dbb96cb60822db266fc3f0f3e999592816f44b6398029f7c048ed68b7b8d14550096c0c
   languageName: node
   linkType: hard
 
@@ -7314,6 +7358,13 @@ __metadata:
   version: 0.0.3
   resolution: "tr46@npm:0.0.3"
   checksum: 10/8f1f5aa6cb232f9e1bdc86f485f916b7aa38caee8a778b378ffec0b70d9307873f253f5cbadbe2955ece2ac5c83d0dc14a77513166ccd0a0c7fe197e21396695
+  languageName: node
+  linkType: hard
+
+"try@npm:^1.0.3":
+  version: 1.0.3
+  resolution: "try@npm:1.0.3"
+  checksum: 10/a36edd39fb419ae1fef9f71b113cc5086d414f0d784dcd59394b0818b19ba683f3a8dca4b567c3adab8305e241bb84a3f760ae7d08973eae80de9a1c7d22b7df
   languageName: node
   linkType: hard
 
