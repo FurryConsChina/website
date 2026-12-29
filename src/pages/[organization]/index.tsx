@@ -10,8 +10,6 @@ export default function LegacyOrganizationDetail() {
 }
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
-  context.res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=300");
-
   const params = z
     .object({
       organization: z
@@ -44,6 +42,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       .safeParse(context.query.page ?? 1);
     const pageQuery =
       !Array.isArray(context.query.page) && pageResult.success && pageResult.data > 1 ? `?page=${pageResult.data}` : "";
+
+    context.res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=300");
 
     return {
       redirect: {

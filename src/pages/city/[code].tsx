@@ -207,7 +207,6 @@ function MonthSection({ events }: { events: CityEventItem[] }) {
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
   const { locale = "zh-Hans", params, query, res } = context;
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=300");
 
   const regionCodeResult = z
     .string()
@@ -260,6 +259,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
         name: organization.name,
       })),
     }));
+
+    res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=300");
 
     return {
       props: {

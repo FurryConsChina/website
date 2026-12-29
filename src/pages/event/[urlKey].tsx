@@ -363,8 +363,6 @@ export default function EventDetail({ event, pageviewCount }: { event: EventItem
 }
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
-  context.res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=300");
-
   try {
     const { locale: localeParam } = context;
     const appLocale = formatLocale(localeParam);
@@ -398,6 +396,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
     const organizerNames = hostOrganizations
       .map((organization) => organization.name)
       .join(appLocale === "en" ? ", " : "、");
+
+    context.res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=300");
 
     return {
       props: {
