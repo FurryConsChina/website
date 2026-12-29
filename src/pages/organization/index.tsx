@@ -86,8 +86,6 @@ function OrganizationItem({ organization }: { organization: OrganizationListItem
 }
 
 export async function getServerSideProps({ locale = "zh-Hans", res }: GetServerSidePropsContext) {
-  res.setHeader("Cache-Control", "public, s-maxage=500, stale-while-revalidate=500");
-
   const [organizations, layoutProps] = await Promise.all([
     OrganizationsAPI.getOrganizationList({
       current: "1",
@@ -102,6 +100,8 @@ export async function getServerSideProps({ locale = "zh-Hans", res }: GetServerS
       notFound: true,
     };
   }
+
+  res.setHeader("Cache-Control", "public, s-maxage=500, stale-while-revalidate=500");
 
   return {
     props: {

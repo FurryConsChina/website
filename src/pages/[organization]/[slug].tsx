@@ -10,8 +10,6 @@ export default function LegacyEventDetail() {
 }
 
 export async function getServerSideProps(context: GetServerSidePropsContext) {
-  context.res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=300");
-
   const params = z
     .object({
       slug: z
@@ -31,6 +29,8 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
 
   try {
     const event = await EventsAPI.getLegacyEventDetail(params.data);
+    context.res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=300");
+
     return {
       redirect: {
         destination: getEventDetailUrl({

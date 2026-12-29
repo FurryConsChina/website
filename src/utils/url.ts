@@ -44,3 +44,31 @@ export function getEventDetailUrl({
 
   return path;
 }
+
+export function normalizeExternalUrl(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed || (trimmed.startsWith("/") && !trimmed.startsWith("//"))) {
+    return null;
+  }
+
+  // 显式带 scheme:// 时仅放行 http/https；其余非端口冒号（如 javascript:、mailto:）直接拒绝
+  const hasProtocol = /^[a-zA-Z][a-zA-Z\d+.-]*:\/\//.test(trimmed);
+  if (!hasProtocol && !trimmed.startsWith("//") && /^[a-zA-Z][a-zA-Z\d+.-]*:(?!\d+(?:[/?#]|$))/.test(trimmed)) {
+    return null;
+  }
+
+  const candidate = hasProtocol ? trimmed : trimmed.startsWith("//") ? `https:${trimmed}` : `https://${trimmed}`;
+
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return null;
+    }
+    if (!hasProtocol && !url.hostname.includes(".")) {
+      return null;
+    }
+    return url.href;
+  } catch {
+    return null;
+  }
+}
